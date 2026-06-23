@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS2 Fantasy Betting</title>
+
+<style>
+body{
+margin:0;
+padding:20px;
+background:#121212;
+font-family:Arial,sans-serif;
+color:white;
+}
+
+h1{
+text-align:center;
+color:#ff9800;
+}
+
+.balance{
+font-size:24px;
+text-align:center;
+margin-bottom:20px;
+}
+
+.card{
+background:#1e1e1e;
+padding:15px;
+margin-bottom:15px;
+border-radius:12px;
+box-shadow:0 0 10px rgba(0,0,0,.3);
+}
+
+.card h3{
+margin-top:0;
+color:#ff9800;
+}
+
+input{
+padding:10px;
+border:none;
+border-radius:8px;
+width:120px;
+margin-top:10px;
+}
+
+button{
+padding:10px 15px;
+margin-top:10px;
+margin-right:10px;
+border:none;
+border-radius:8px;
+background:#ff9800;
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+
+button:hover{
+opacity:.9;
+}
+
+.small{
+color:#aaa;
+font-size:14px;
+}
+</style>
+</head>
+<body>
+
+<h1>🎮 CS2 Fantasy Betting</h1>
+
+<div class="balance">
+💰 Баланс:
+<span id="balance">1000</span> монет
+</div>
+
+<div id="matches"></div>
+
+<script>
+
+let balance =
+Number(localStorage.getItem("balance")) || 1000;
+
+const balanceEl =
+document.getElementById("balance");
+
+balanceEl.textContent = balance;
+
+const teams = [
+"Natus Vincere",
+"Team Spirit",
+"Vitality",
+"FaZe Clan",
+"G2 Esports",
+"MOUZ",
+"Astralis",
+"FURIA",
+"Liquid",
+"Virtus.pro",
+"Falcons",
+"Eternal Fire",
+"Complexity",
+"The MongolZ",
+"paiN Gaming"
+];
+
+const tournaments = [
+"BLAST Premier",
+"IEM Cologne",
+"ESL Pro League",
+"PGL Major",
+"Thunderpick Cup",
+"BetBoom Dacha",
+"YaLLa Compass"
+];
+
+const matchesContainer =
+document.getElementById("matches");
+
+function randomTeam(exclude){
+
+let team;
+
+do{
+team =
+teams[Math.floor(
+Math.random()*teams.length
+)];
+}
+while(team === exclude);
+
+return team;
+}
+
+function randomOdd(){
+return (
+1.40 + Math.random()*1.80
+).toFixed(2);
+}
+
+function updateBalance(){
+balanceEl.textContent = balance;
+localStorage.setItem(
+"balance",
+balance
+);
+}
+
+function placeBet(team,odd,inputId){
+
+const amount =
+Number(
+document.getElementById(inputId).value
+);
+
+if(!amount || amount < 10){
+alert("Минимальная ставка 10");
+return;
+}
+
+if(amount > balance){
+alert("Недостаточно монет");
+return;
+}
+
+balance -= amount;
+
+const win =
+Math.random() > 0.5;
+
+if(win){
+
+const reward =
+Math.floor(amount * odd);
+
+balance += reward;
+
+alert(
+"✅ Победа!\n\n" +
+team +
+"\nКоэффициент: " +
+odd +
+"\nВыигрыш: " +
+reward
+);
+
+}else{
+
+alert(
+"❌ Проигрыш\n\n" +
+team +
+"\nПотеря: " +
+amount
+);
+
+}
+
+updateBalance();
+}
+
+function generateMatches(){
+
+matchesContainer.innerHTML = "";
+
+for(let i=0;i<10;i++){
+
+const team1 = randomTeam();
+const team2 = randomTeam(team1);
+
+const odd1 = randomOdd();
+const odd2 = randomOdd();
+
+const tournament =
+tournaments[
+Math.floor(
+Math.random()*
+tournaments.length
+)
+];
+
+const card =
+document.createElement("div");
+
+card.className = "card";
+
+card.innerHTML = `
+<h3>🏆 ${tournament}</h3>
+
+<p>
+<b>${team1}</b>
+vs
+<b>${team2}</b>
+</p>
+
+<div class="small">
+Матч обновится автоматически
+</div>
+
+<input
+type="number"
+id="bet${i}"
+value="100"
+min="10">
+
+<br>
+
+<button onclick="placeBet('${team1}',${odd1},'bet${i}')">
+${team1} (${odd1})
+</button>
+
+<button onclick="placeBet('${team2}',${odd2},'bet${i}')">
+${team2} (${odd2})
+</button>
+`;
+
+matchesContainer.appendChild(card);
+}
+}
+
+generateMatches();
+
+setInterval(
+generateMatches,
+30000
+);
+
+</script>
+
+</body>
+</html>
